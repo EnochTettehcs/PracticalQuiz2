@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Solar System Satellite View</title>
+    <script src="script/aframe.min.js"></script>
+
+    <script>
+        AFRAME.registerComponent("orbit2d", {
+            schema: {
+                radius: { type: "number", default: 3 },
+                speed: { type: "number", default: 1 },
+                centerY: { type: "number", default: 1.6 },
+                startAngle: { type: "number", default: 0 }
+            },
+
+            init() {
+                this.angle = THREE.MathUtils.degToRad(this.data.startAngle);
+            },
+
+            tick(time, dt) {
+                this.angle += this.data.speed * dt / 1000;
+                const x = Math.cos(this.angle) * this.data.radius;
+                const z = Math.sin(this.angle) * this.data.radius;
+
+                this.el.setAttribute("position", {
+                    x: x,
+                    y: this.data.centerY,
+                    z: z
+                });
+            }
+        });
+
+
+        AFRAME.registerComponent("satellite2d", {
+            schema: {
+                radius: { type: "number", default: 0.55 },
+                speed: { type: "number", default: 3 },
+                startAngle: { type: "number", default: 0 }
+            },
+
+            init() {
+                this.angle = THREE.MathUtils.degToRad(this.data.startAngle);
+            },
+
+            tick(time, dt) {
+                this.angle += this.data.speed * dt / 1000;
+                const x = Math.cos(this.angle) * this.data.radius;
+                const z = Math.sin(this.angle) * this.data.radius;
+
+                this.el.setAttribute("position", { x: x, y: 0, z: z });
+            }
+        });
+
+        /* ================= ORBIT LINES ================= */
+        AFRAME.registerComponent("orbitline2d", {
+            schema: {
+                r: { type: "number", default: 2 },
+                y: { type: "number", default: 1.6 }
+            },
+
+            init() {
+                const points = [];
+                for (let i = 0; i <= 360; i++) {
+                    const a = THREE.MathUtils.degToRad(i);
+                    points.push(
+                        new THREE.Vector3(
+                            Math.cos(a) * this.data.r,
+                            this.data.y,
+                            Math.sin(a) * this.data.r
+                        )
+                    );
+                }
+
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                const material = new THREE.LineBasicMaterial({ opacity: 0.35, transparent: true });
+                this.el.setObject3D("line", new THREE.LineLoop(geometry, material));
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <a-scene>
+
+        <a-assets>
+            <img id="stars" src="texture/2k_stars_milky_way.jpg" alt="stars">
+            <img id="sunTex" src="texture/2k_sun.jpg" alt="sun">
+            <img id="mercuryTex" src="texture/2k_mercury.jpg" alt="mercury">
+            <img id="venusTex" src="texture/2k_venus_surface.jpg" alt="venus">
+            <img id="earthTex" src="texture/2k_earth_daymap.jpg" alt="earth">
+            <img id="moonTex" src="texture/2k_moon.jpg" alt="moon">
+            <img id="marsTex" src="texture/2k_mars.jpg" alt="mars">
+            <img id="jupiterTex" src="texture/2k_jupiter.jpg" alt="jupiter">
+            <img id="saturnTex" src="texture/2k_saturn.jpg" alt="saturn">
+            <img id="uranusTex" src="texture/2k_uranus.jpg" alt="uranus">
+            <img id="neptuneTex" src="texture/2k_neptune.jpg" alt="neptune">
+            <img id="saturnRing" src="texture/2k_saturn_ring_alpha.png" alt="saturn">
+        </a-assets>
+
+        <a-sky src="#stars" rotation="0 -90 0"></a-sky>
+
+        <a-entity light="type: ambient; intensity: 0.75"></a-entity>
+        <a-entity light="type: point; intensity: 2.8; distance: 200" position="-3 2 -3"></a-entity>
+
+        <a-entity id="system" position="-3 0 -5">
+
+            <a-entity orbitline2d="r:2.0"></a-entity>
+            <a-entity orbitline2d="r:2.7"></a-entity>
+            <a-entity orbitline2d="r:3.4"></a-entity>
+            <a-entity orbitline2d="r:4.1"></a-entity>
+            <a-entity orbitline2d="r:5.6"></a-entity>
+            <a-entity orbitline2d="r:7.0"></a-entity>
+            <a-entity orbitline2d="r:8.2"></a-entity>
+            <a-entity orbitline2d="r:9.2"></a-entity>
+
+            <a-sphere position="0 1.6 0" radius="1.2" src="#sunTex"></a-sphere>
+            <a-text value="SUN" position="0 -1.55 0.05" align="center" color="white" width="6" billboard></a-text>
+
+            <a-entity orbit2d="radius:2.0; speed:3.2; startAngle:220">
+                <a-sphere radius="0.15" src="#mercuryTex"></a-sphere>
+                <a-text value="MERCURY" position="0 0.4 0" align="center" width="5" billboard></a-text>
+            </a-entity>
+
+            <a-entity orbit2d="radius:2.7; speed:2.6; startAngle:150">
+                <a-sphere radius="0.22" src="#venusTex"></a-sphere>
+                <a-text value="VENUS" position="0 0.45 0" align="center" width="5" billboard></a-text>
+            </a-entity>
+
+            <a-entity orbit2d="radius:3.4; speed:2.2; startAngle:25">
+                <a-sphere radius="0.24" src="#earthTex"></a-sphere>
+                <a-text value="EARTH" position="0 0.5 0" align="center" width="5" billboard></a-text>
+
+                <a-entity satellite2d="radius:0.55; speed:3; startAngle:90">
+                    <a-sphere radius="0.07" src="#moonTex"></a-sphere>
+                </a-entity>
+            </a-entity>
+
+            <a-entity orbit2d="radius:4.1; speed:1.9; startAngle:320">
+                <a-sphere radius="0.18" src="#marsTex"></a-sphere>
+                <a-text value="MARS" position="0 0.45 0" align="center" width="4" billboard></a-text>
+            </a-entity>
+
+            <a-entity orbit2d="radius:5.6; speed:1.2; startAngle:10">
+                <a-sphere radius="0.55" src="#jupiterTex"></a-sphere>
+                <a-text value="JUPITER" position="0 0.95 0" align="center" width="6" billboard></a-text>
+            </a-entity>
+
+            <a-entity orbit2d="radius:7.0; speed:1.0; startAngle:50">
+                <a-sphere radius="0.48" src="#saturnTex"></a-sphere>
+                <a-ring radius-inner="0.6" radius-outer="0.95" rotation="75 0 0"
+                    material="src:#saturnRing; transparent:true; alphaTest:0.2; side:double">
+                </a-ring>
+                <a-text value="SATURN" position="0 0.95 0" align="center" width="5" billboard></a-text>
+            </a-entity>
+
+            <a-entity orbit2d="radius:8.2; speed:0.8; startAngle:300">
+                <a-sphere radius="0.35" src="#uranusTex"></a-sphere>
+                <a-text value="URANUS" position="0 0.8 0" align="center" width="5" billboard></a-text>
+            </a-entity>
+
+            <a-entity orbit2d="radius:9.2; speed:0.65; startAngle:70">
+                <a-sphere radius="0.33" src="#neptuneTex"></a-sphere>
+                <a-text value="NEPTUNE" position="0 0.8 0" align="center" width="5" billboard></a-text>
+            </a-entity>
+
+        </a-entity>
+
+        <a-camera position="0 6 9" rotation="-25 0 0" look-controls="enabled:false" fov="60">
+        </a-camera>
+
+    </a-scene>
+</body>
+
+</html>
